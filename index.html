@@ -1003,6 +1003,11 @@ window.savMonProno = async function(matchId, side, val) {
   }
 }
 
+// "5+" est enregistré comme 5 : il vaut "5 buts ou plus"
+function egalScore(pv, rv) { return pv === 5 ? rv >= 5 : pv === rv; }
+function scoreExact(p, m) { return egalScore(p.dom, m.scoreDom) && egalScore(p.ext, m.scoreExt); }
+function fmtScore(v) { return v === 5 ? '5+' : v; }
+
 function jsq(s) { return String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
 
 function getIssue(d, e) { return d > e ? 1 : d < e ? -1 : 0; }
@@ -1159,7 +1164,7 @@ function renderAttaque() {
           <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:${dispo ? '#1a2a1a' : '#1a1a1a'};border-radius:6px;margin-top:4px;border:1px solid ${dispo ? 'var(--vert-clair)' : '#333'}">
             <div style="flex:1;font-size:0.78rem">
               <div>${m.dom} vs ${m.ext} ${isDouble ? '<span class="double-badge">x2</span>' : ''}</div>
-              <div style="color:${hasProno ? 'var(--or)' : 'var(--texte-gris)'}">Prono : ${hasProno ? p.dom + ' - ' + p.ext : '—'}</div>
+              <div style="color:${hasProno ? 'var(--or)' : 'var(--texte-gris)'}">Prono : ${hasProno ? fmtScore(p.dom) + ' - ' + fmtScore(p.ext) : '—'}</div>
             </div>
             ${dispo ? `<button class="btn btn-rouge" style="font-size:0.72rem;padding:5px 10px" onclick="choisirAttaque('${jsq(weekend)}','${m.id}','${uid}')">🗡️ Attaquer</button>` :
               !hasProno ? '<span style="font-size:0.72rem;color:var(--texte-gris)">Pas de prono</span>' :
@@ -1225,7 +1230,7 @@ function renderMesPronos() {
     if (hasScore && p.dom !== undefined && p.ext !== undefined) {
       const isStar = m.weekend && getMatchStarWeekend(m.weekend) === m.id;
       const mult = getMultiplier(currentUser.uid, m);
-      if (p.dom === m.scoreDom && p.ext === m.scoreExt) {
+      if (scoreExact(p, m)) {
         const pts = (isStar ? 6 : 3) * mult;
         badge = `<span class="lock-badge" style="background:var(--vert-clair)">+${pts} 🎯 Exact !</span>`;
       } else if (getIssue(p.dom, p.ext) === getIssue(m.scoreDom, m.scoreExt)) {
@@ -1248,14 +1253,14 @@ function renderMesPronos() {
         const isMe = uid === currentUser.uid;
         let resultBadge = '';
         if (hasScore && pj?.dom !== undefined && pj?.ext !== undefined) {
-          if (pj.dom === m.scoreDom && pj.ext === m.scoreExt) resultBadge = '<span style="color:var(--vert-clair);font-weight:700">🎯 +3</span>';
+          if (scoreExact(pj, m)) resultBadge = '<span style="color:var(--vert-clair);font-weight:700">🎯 +3</span>';
           else if (getIssue(pj.dom, pj.ext) === getIssue(m.scoreDom, m.scoreExt)) resultBadge = '<span style="color:#aaa">✅ +1</span>';
           else resultBadge = '<span style="color:#555">❌ 0</span>';
         }
         return `
         <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;background:${isMe ? 'rgba(37,163,85,0.1)' : '#1a1a1a'};border-radius:6px;margin-top:4px;font-size:0.82rem">
           <span style="flex:1;color:${isMe ? 'var(--vert-clair)' : 'var(--blanc)'}">${isMe ? '👤 Toi' : j.pseudo}</span>
-          <span style="font-weight:700">${pj?.dom !== undefined ? pj.dom + ' - ' + pj.ext : '<span style="color:var(--texte-gris)">—</span>'}</span>
+          <span style="font-weight:700">${pj?.dom !== undefined ? fmtScore(pj.dom) + ' - ' + fmtScore(pj.ext) : '<span style="color:var(--texte-gris)">—</span>'}</span>
           ${resultBadge}
         </div>`;
       }).join('');
@@ -1288,7 +1293,7 @@ function renderMesPronos() {
             <option value="">-</option>${scoreOptionsExt}
           </select>
         ` : `
-          <span style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--or)">${p.dom ?? '?'} - ${p.ext ?? '?'}</span>
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--or)">${p.dom !== undefined ? fmtScore(p.dom) : '?'} - ${p.ext !== undefined ? fmtScore(p.ext) : '?'}</span>
         `}
         ${!lockedH4 && m.weekend ? `<button class="coeur-btn ${monCoeurWeekend(m.weekend) === m.id ? 'actif' : ''}" onclick="toggleCoeur('${jsq(m.weekend)}','${m.id}')" title="Doubler les points de ce match">${monCoeurWeekend(m.weekend) === m.id ? '❤️' : '🤍'}</button>` : m.weekend && monCoeurWeekend(m.weekend) === m.id ? '<span>❤️ x2</span>' : ''}
         ${badge}
@@ -1410,7 +1415,7 @@ function getPtsMatch(uid, m) {
   if (m.scoreDom === null || m.scoreDom === undefined) return 0;
   const issueReel = getIssue(m.scoreDom, m.scoreExt);
   const isStar = m.weekend && getMatchStarWeekend(m.weekend) === m.id;
-  if (p.dom === m.scoreDom && p.ext === m.scoreExt) return isStar ? 6 : 3; // exact
+  if (scoreExact(p, m)) return isStar ? 6 : 3; // exact
   if (getIssue(p.dom, p.ext) === issueReel) return isStar ? 2 : 1; // bonne issue
   return isStar ? -1 : 0; // mauvais résultat → malus si star
 }
@@ -1541,7 +1546,7 @@ function calculerPointsWeekend(weekend) {
       if (!p || p.dom === undefined || p.ext === undefined) return;
       if (!scores[uid]) return;
       const pts = getPtsMatch(uid, m); // utilise getPtsMatch qui gère le star
-      const ptsBase = p.dom === m.scoreDom && p.ext === m.scoreExt ? (getMatchStarWeekend(m.weekend) === m.id ? 6 : 3) : getIssue(p.dom, p.ext) === issueReel ? (getMatchStarWeekend(m.weekend) === m.id ? 2 : 1) : 0;
+      const ptsBase = scoreExact(p, m) ? (getMatchStarWeekend(m.weekend) === m.id ? 6 : 3) : getIssue(p.dom, p.ext) === issueReel ? (getMatchStarWeekend(m.weekend) === m.id ? 2 : 1) : 0;
       if (ptsBase === 6 || ptsBase === 3) scores[uid].exacts++;
       else if (ptsBase === 2 || ptsBase === 1) scores[uid].issues++;
       const mult = getMultiplier(uid, m);
@@ -2009,14 +2014,14 @@ window.afficherPronosJoueur = function() {
       let badge = '';
       if (hasScore && p?.dom !== undefined && p?.ext !== undefined) {
         const mult = (isDouble ? 2 : 1) * (monCoeur ? 2 : 1);
-        if (p.dom === m.scoreDom && p.ext === m.scoreExt) badge = `<span style="color:var(--vert-clair);font-weight:700">🎯 +${3*mult}</span>`;
+        if (scoreExact(p, m)) badge = `<span style="color:var(--vert-clair);font-weight:700">🎯 +${3*mult}</span>`;
         else if (getIssue(p.dom, p.ext) === getIssue(m.scoreDom, m.scoreExt)) badge = `<span style="color:#aaa">✅ +${1*mult}</span>`;
         else badge = '<span style="color:#555">❌ 0</span>';
       }
       return `
       <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#1a1a1a;border-radius:7px;margin-top:5px;font-size:0.82rem">
         <span style="flex:1">${m.dom} vs ${m.ext} ${isDouble ? '<span class="double-badge">x2</span>' : ''} ${monCoeur ? '❤️' : ''}</span>
-        <span style="font-weight:700;color:var(--or)">${p?.dom !== undefined ? p.dom + ' - ' + p.ext : '<span style="color:var(--texte-gris)">—</span>'}</span>
+        <span style="font-weight:700;color:var(--or)">${p?.dom !== undefined ? fmtScore(p.dom) + ' - ' + fmtScore(p.ext) : '<span style="color:var(--texte-gris)">—</span>'}</span>
         ${badge}
       </div>`;
     }).join('');
