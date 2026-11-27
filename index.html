@@ -142,6 +142,8 @@ function verifierNotificationsH24() {
   .classement-table { width: 100%; border-collapse: collapse; }
   .classement-table th { font-size: 0.7rem; text-transform: uppercase; color: var(--texte-gris); padding: 7px 9px; text-align: left; border-bottom: 1px solid #333; }
   .classement-table td { padding: 9px; font-size: 0.85rem; border-bottom: 1px solid #222; }
+  #classement .card, .archive-body { overflow-x: auto; }
+  .classement-table th, .classement-table td { padding-left: 5px; padding-right: 5px; }
   .rang { font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; color: var(--texte-gris); }
   .pts-badge { font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; color: var(--or); }
 
@@ -334,7 +336,7 @@ function verifierNotificationsH24() {
     <div id="podium-zone"></div>
     <div class="card">
       <table class="classement-table">
-        <thead><tr><th>#</th><th>Joueur</th><th>Pts</th><th>✓</th><th>~</th><th>❓</th><th>🗡️</th><th>💀</th></tr></thead>
+        <thead><tr><th>#</th><th>Joueur</th><th>Pts</th><th>✓</th><th>~</th><th>❓</th><th>❤️</th><th>⭐</th><th>🗡️</th><th>💀</th></tr></thead>
         <tbody id="classement-body"><tr><td colspan="7"><div class="loading">Chargement...</div></td></tr></tbody>
       </table>
     </div>
@@ -1428,20 +1430,49 @@ function getMultiplier(uid, m) {
   return mult;
 }
 
+// Décompose les points d'un joueur sur un match : base / bonus étoile / bonus cœur
+function detailPtsMatch(uid, m) {
+  const p = pronos[m.id]?.[uid];
+  if (!p || p.dom === undefined || p.ext === undefined) return null;
+  if (m.scoreDom === null || m.scoreDom === undefined) return null;
+  const isStar = m.weekend && getMatchStarWeekend(m.weekend) === m.id;
+  let kind, base;
+  if (scoreExact(p, m)) { kind = 'exact'; base = 3; }
+  else if (getIssue(p.dom, p.ext) === getIssue(m.scoreDom, m.scoreExt)) { kind = 'issue'; base = 1; }
+  else { kind = 'miss'; base = 0; }
+  const starPts = isStar ? (kind === 'exact' ? 6 : kind === 'issue' ? 2 : -1) : base;
+  const md = (m.weekend && getMatchDoubleWeekend(m.weekend) === m.id) ? 2 : 1;
+  const mh = (m.weekend && coeurs[m.weekend]?.[uid] === m.id) ? 2 : 1;
+  return {
+    kind,
+    base: base * md,                 // points "normaux" (exact / issue)
+    star: (starPts - base) * md,     // ce que l'étoile ajoute (ou retire)
+    heart: starPts * md * (mh - 1),  // ce que le cœur ajoute
+    total: starPts * md * mh
+  };
+}
+
+function appliquerDetailMatch(s, d) {
+  if (!d) return;
+  if (d.kind === 'exact') { s.exacts++; s.xpts += d.base; }
+  else if (d.kind === 'issue') { s.issues++; s.ipts += d.base; }
+  s.spts += d.star;
+  s.hpts += d.heart;
+  s.pts += d.total;
+}
+
+function fmtPts(v) { return v === 0 ? '-' : (v > 0 ? '+' + v : String(v)); }
+
 function calculerPoints() {
   const scores = {};
-  Object.entries(joueursMap).forEach(([uid, j]) => scores[uid] = { pseudo: j.pseudo, pts: 0, exacts: 0, issues: 0, voles: 0, vole: 0, qpts: 0 });
+  Object.entries(joueursMap).forEach(([uid, j]) => scores[uid] = { pseudo: j.pseudo, pts: 0, exacts: 0, issues: 0, voles: 0, vole: 0, qpts: 0, xpts: 0, ipts: 0, hpts: 0, spts: 0 });
 
   // Points des matchs (avec multiplicateurs)
   matchs.forEach(m => {
     if (m.scoreDom === null || m.scoreDom === undefined) return;
     Object.keys(joueursMap).forEach(uid => {
       if (!scores[uid]) return;
-      const pts = getPtsMatch(uid, m);
-      if (pts === 3) scores[uid].exacts++;
-      else if (pts === 1) scores[uid].issues++;
-      const mult = getMultiplier(uid, m);
-      scores[uid].pts += pts * mult;
+      appliquerDetailMatch(scores[uid], detailPtsMatch(uid, m));
     });
   });
 
@@ -1501,7 +1532,7 @@ function renderClassement() {
   const podium = document.getElementById('podium-zone');
   const tbody = document.getElementById('classement-body');
   const thead = document.querySelector('.classement-table thead tr');
-  thead.innerHTML = '<th>#</th><th>Joueur</th><th>Pts</th><th>✓</th><th>~</th><th>❓</th><th>🗡️</th><th>💀</th>';
+  thead.innerHTML = '<th>#</th><th>Joueur</th><th>Pts</th><th>✓</th><th>~</th><th>❓</th><th>❤️</th><th>⭐</th><th>🗡️</th><th>💀</th>';
   if (!sorted.length) {
     podium.innerHTML = '';
     tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><span>🏆</span>Personne n\'a encore de points</div></td></tr>';
@@ -1523,9 +1554,11 @@ function renderClassement() {
       <td class="rang">${i+1}</td>
       <td>${emoji ? emoji + ' ' : ''}${s.pseudo}</td>
       <td class="pts-badge">${s.pts}</td>
-      <td style="color:var(--vert-clair);font-weight:600">${s.exacts}</td>
-      <td style="color:var(--texte-gris)">${s.issues}</td>
-      <td style="color:#9b59b6;font-weight:600">${s.qpts > 0 ? '+' + s.qpts : '-'}</td>
+      <td style="color:var(--vert-clair);font-weight:600">${s.xpts || '-'}</td>
+      <td style="color:var(--texte-gris)">${s.ipts || '-'}</td>
+      <td style="color:#9b59b6;font-weight:600">${fmtPts(s.qpts)}</td>
+      <td style="color:#ff6b9d;font-weight:600">${fmtPts(s.hpts)}</td>
+      <td style="color:#ffd600;font-weight:600">${fmtPts(s.spts)}</td>
       <td style="color:var(--or)">${s.voles > 0 ? '+' + s.voles : '-'}</td>
       <td style="color:var(--rouge)">${s.vole > 0 ? '-' + s.vole : '-'}</td>
     </tr>`;
@@ -1536,21 +1569,13 @@ function renderClassement() {
 // ---- ARCHIVES PAR JOURNÉE ----
 function calculerPointsWeekend(weekend) {
   const scores = {};
-  Object.entries(joueursMap).forEach(([uid, j]) => scores[uid] = { pseudo: j.pseudo, pts: 0, exacts: 0, issues: 0, voles: 0, vole: 0, qpts: 0 });
+  Object.entries(joueursMap).forEach(([uid, j]) => scores[uid] = { pseudo: j.pseudo, pts: 0, exacts: 0, issues: 0, voles: 0, vole: 0, qpts: 0, xpts: 0, ipts: 0, hpts: 0, spts: 0 });
   const matchsW = matchs.filter(m => m.weekend === weekend && m.scoreDom !== null && m.scoreDom !== undefined);
 
   matchsW.forEach(m => {
-    const issueReel = getIssue(m.scoreDom, m.scoreExt);
     Object.keys(joueursMap).forEach(uid => {
-      const p = pronos[m.id]?.[uid];
-      if (!p || p.dom === undefined || p.ext === undefined) return;
       if (!scores[uid]) return;
-      const pts = getPtsMatch(uid, m); // utilise getPtsMatch qui gère le star
-      const ptsBase = scoreExact(p, m) ? (getMatchStarWeekend(m.weekend) === m.id ? 6 : 3) : getIssue(p.dom, p.ext) === issueReel ? (getMatchStarWeekend(m.weekend) === m.id ? 2 : 1) : 0;
-      if (ptsBase === 6 || ptsBase === 3) scores[uid].exacts++;
-      else if (ptsBase === 2 || ptsBase === 1) scores[uid].issues++;
-      const mult = getMultiplier(uid, m);
-      scores[uid].pts += pts * mult;
+      appliquerDetailMatch(scores[uid], detailPtsMatch(uid, m));
     });
   });
 
@@ -1633,8 +1658,11 @@ function renderArchives() {
         <td class="rang">${i+1}</td>
         <td>${emoji ? emoji + ' ' : ''}${s.pseudo}</td>
         <td class="pts-badge">${s.pts}</td>
-        <td style="color:var(--vert-clair)">${s.exacts}</td>
-        <td style="color:var(--texte-gris)">${s.issues}</td>
+        <td style="color:var(--vert-clair)">${s.xpts || '-'}</td>
+        <td style="color:var(--texte-gris)">${s.ipts || '-'}</td>
+        <td style="color:#9b59b6">${fmtPts(s.qpts)}</td>
+        <td style="color:#ff6b9d">${fmtPts(s.hpts)}</td>
+        <td style="color:#ffd600">${fmtPts(s.spts)}</td>
         <td style="color:var(--or)">${s.voles > 0 ? '+'+s.voles : '-'}</td>
         <td style="color:var(--rouge)">${s.vole > 0 ? '-'+s.vole : '-'}</td>
       </tr>`;
@@ -1651,7 +1679,7 @@ function renderArchives() {
       </div>
       <div class="archive-body" id="arc-${we.replace(/[^A-Za-z0-9_-]/g,'-')}">
         ${rows ? `<table class="classement-table" style="margin-top:4px">
-          <thead><tr><th>#</th><th>Joueur</th><th>Pts</th><th>✓</th><th>~</th><th>🗡️</th><th>💀</th></tr></thead>
+          <thead><tr><th>#</th><th>Joueur</th><th>Pts</th><th>✓</th><th>~</th><th>❓</th><th>❤️</th><th>⭐</th><th>🗡️</th><th>💀</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>` : '<div style="color:var(--texte-gris);font-size:0.82rem;padding:8px">Aucun prono pour ce weekend</div>'}
       </div>
@@ -1872,6 +1900,34 @@ function renderQuestionsTab() {
     const reponsesQ = window._reponsesQuestions?.[qId] || {};
     const nbBonnes = fermee ? Object.values(reponsesQ).filter(r => r === q.reponseCorrecte).length : null;
     const weColor = getWeekendColor(q.weekend || '');
+
+    // Réponses des autres : visibles une fois la question verrouillée (comme les pronos)
+    const heureVerrouQ = q.weekend ? getHeureVerrouilWeekend(q.weekend) : null;
+    const revele = fermee || (heureVerrouQ && new Date() >= heureVerrouQ);
+    const joueursListe = Object.entries(joueursMap);
+    const nbRepondu = joueursListe.filter(([uid]) => reponsesQ[uid] !== undefined).length;
+    let blocReponses;
+    if (revele) {
+      const lignes = joueursListe
+        .sort((a, b) => (reponsesQ[b[0]] !== undefined) - (reponsesQ[a[0]] !== undefined))
+        .map(([uid, j]) => {
+          const r = reponsesQ[uid];
+          const a = r !== undefined;
+          const ok = fermee && a && r === q.reponseCorrecte;
+          return `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 8px;background:#1a1a1a;border-radius:6px;margin-top:4px;font-size:0.8rem"><span>${uid === currentUser.uid ? '👤 Toi' : j.pseudo}</span><span style="color:${a ? 'var(--blanc)' : 'var(--texte-gris)'}">${a ? q.options[r] : '— pas répondu'} ${fermee && a ? (ok ? '✅' : '❌') : ''}</span></div>`;
+        }).join('');
+      blocReponses = `
+      <div class="archive-item" style="margin-top:10px">
+        <div class="archive-header" onclick="toggleArchive('qrep-${qId}', this)" style="padding:8px 12px">
+          <span style="font-size:0.8rem">👥 Voir qui a répondu quoi (${nbRepondu}/${joueursListe.length})</span>
+          <span class="archive-chevron">▼</span>
+        </div>
+        <div class="archive-body" id="qrep-${qId}" style="padding:2px 12px 10px">${lignes}</div>
+      </div>`;
+    } else {
+      blocReponses = `<div style="margin-top:10px;font-size:0.75rem;color:var(--texte-gris)">🔒 Les réponses de chacun seront visibles à H-4 du premier match du weekend (${nbRepondu}/${joueursListe.length} ont répondu)</div>`;
+    }
+
     return `
     <div class="card" style="border-left:3px solid ${weColor};margin-bottom:10px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
@@ -1892,6 +1948,7 @@ function renderQuestionsTab() {
         }).join('')}
       </div>
       ${fermee ? `<div style="margin-top:8px;font-size:0.78rem;color:var(--texte-gris)">${nbBonnes} joueur(s) ont trouvé la bonne réponse</div>` : '<div style="margin-top:6px;font-size:0.75rem;color:var(--texte-gris)">⏳ En attente de la bonne réponse (admin)</div>'}
+      ${blocReponses}
     </div>`;
   }
 
