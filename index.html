@@ -1284,6 +1284,7 @@ function renderMesPronos() {
       ${m.weekend && getMatchDoubleWeekend(m.weekend) === m.id ? '<div class="match-double-banner">🎲 MATCH DOUBLE — Points x2 !</div>' : ''}
       <h3>${m.dom} vs ${m.ext} <span style="font-size:0.72rem;color:var(--texte-gris)">${m.comp}</span> ${m.weekend ? `<span class="weekend-tag" style="background:${weColor}33;color:${weColor}">${m.weekend}</span>` : ''}</h3>
       <div class="match-heure">🕐 ${formatHeure(m.heure)} ${statutBadge}</div>
+      ${hasScore ? `<div style="margin:6px 0 2px;font-size:0.85rem;color:var(--texte-gris)">🏁 Résultat : <strong style="font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:1px;color:var(--vert-clair)">${m.scoreDom} - ${m.scoreExt}</strong></div>` : ''}
       <div class="mes-pronos-row ${lockedH4 ? 'locked' : ''}">
         <span>Ton prono :</span>
         ${!lockedH4 ? `
