@@ -124,6 +124,9 @@ function verifierNotificationsH24() {
   .vs-txt { color: var(--texte-gris); font-weight: 700; }
   .coeur-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; padding: 0; line-height: 1; transition: transform 0.2s; }
   .coeur-btn:hover { transform: scale(1.2); }
+  .bouclier-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; padding: 0; line-height: 1; opacity: 0.35; transition: transform 0.2s, opacity 0.2s; }
+  .bouclier-btn:hover { transform: scale(1.2); }
+  .bouclier-btn.actif { opacity: 1; filter: drop-shadow(0 0 4px #3498db); }
   .double-badge { background: linear-gradient(135deg, #f0b429, #e03434); color: #fff; font-size: 0.7rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
   .star-badge { background: linear-gradient(135deg, #fff176, #ffd600); color: #000; font-size: 0.7rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
   .star-banner { background: linear-gradient(135deg, #fff176 0%, #ffd600 100%); color: #000; font-size: 0.78rem; font-weight: 700; padding: 5px 10px; border-radius: 6px; margin-bottom: 6px; text-align: center; }
@@ -412,6 +415,7 @@ let attaques = {};
 let joueursMap = {};
 let questions = {};
 let coeurs = {}; // { journee: { uid: matchId } }
+let boucliers = {}; // { weekend: { uid: matchId } } — match protégé des attaques
 let chatMessages = [];
 let matchsDoubles = {}; // { journee: matchId } — stocké dans Firebase
 let matchsStar = {}; // { weekend: matchId } — match star choisi par l'admin
@@ -540,6 +544,10 @@ function ecouterDonnees() {
   });
   onValue(ref(db, 'coeurs'), (snap) => {
     coeurs = snap.val() || {};
+    renderCurrent();
+  });
+  onValue(ref(db, 'boucliers'), (snap) => {
+    boucliers = snap.val() || {};
     renderCurrent();
   });
   onValue(ref(db, 'matchsStar'), (snap) => {
@@ -1090,6 +1098,7 @@ window.choisirAttaque = async function(weekend, matchId, cibleUid) {
   if (!match) return;
   if (!estVerrouilleH12Weekend(match)) return toast('Les pronos ne sont pas encore révélés (avant H-4)', true);
   if (estVerrouille(match)) return toast('🔒 Trop tard, le match a commencé', true);
+  if (boucliers[weekend]?.[cibleUid] === matchId) return toast('🛡️ Ce joueur est protégé sur ce match', true);
   const choixWeekend = attaques[weekend] || {};
   // Max 2 attaques reçues par cible sur tout le weekend (pas juste sur ce match)
   const nbFoisCible = Object.entries(choixWeekend).filter(([uid, a]) => a?.cibleUid === cibleUid && uid !== currentUser.uid).length;
@@ -1160,7 +1169,8 @@ function renderAttaque() {
           const hasMonProno = monP?.dom !== undefined && monP?.ext !== undefined;
           const issuesDiff = hasProno && hasMonProno && getIssue(p.dom, p.ext) !== getIssue(monP.dom, monP.ext);
           const nbAttaques = compteurCibles[uid] || 0;
-          const dispo = issuesDiff && nbAttaques < 2;
+          const protege = boucliers[weekend]?.[uid] === m.id;
+          const dispo = issuesDiff && nbAttaques < 2 && !protege;
           const isDouble = getMatchDoubleWeekend(weekend) === m.id;
           return `
           <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:${dispo ? '#1a2a1a' : '#1a1a1a'};border-radius:6px;margin-top:4px;border:1px solid ${dispo ? 'var(--vert-clair)' : '#333'}">
@@ -1169,6 +1179,7 @@ function renderAttaque() {
               <div style="color:${hasProno ? 'var(--or)' : 'var(--texte-gris)'}">Prono : ${hasProno ? fmtScore(p.dom) + ' - ' + fmtScore(p.ext) : '—'}</div>
             </div>
             ${dispo ? `<button class="btn btn-rouge" style="font-size:0.72rem;padding:5px 10px" onclick="choisirAttaque('${jsq(weekend)}','${m.id}','${uid}')">🗡️ Attaquer</button>` :
+              protege ? '<span style="font-size:0.72rem;color:#3498db;font-weight:700">🛡️ Protégé</span>' :
               !hasProno ? '<span style="font-size:0.72rem;color:var(--texte-gris)">Pas de prono</span>' :
               !issuesDiff ? '<span style="font-size:0.72rem;color:var(--texte-gris)">Même issue</span>' :
               '<span style="font-size:0.72rem;color:var(--texte-gris)">Max 2 attaques</span>'}
@@ -1299,6 +1310,7 @@ function renderMesPronos() {
           <span style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--or)">${p.dom !== undefined ? fmtScore(p.dom) : '?'} - ${p.ext !== undefined ? fmtScore(p.ext) : '?'}</span>
         `}
         ${!lockedH4 && m.weekend ? `<button class="coeur-btn ${monCoeurWeekend(m.weekend) === m.id ? 'actif' : ''}" onclick="toggleCoeur('${jsq(m.weekend)}','${m.id}')" title="Doubler les points de ce match">${monCoeurWeekend(m.weekend) === m.id ? '❤️' : '🤍'}</button>` : m.weekend && monCoeurWeekend(m.weekend) === m.id ? '<span>❤️ x2</span>' : ''}
+        ${!lockedH4 && m.weekend ? `<button class="bouclier-btn ${monBouclierWeekend(m.weekend) === m.id ? 'actif' : ''}" onclick="toggleBouclier('${jsq(m.weekend)}','${m.id}')" title="Protéger ce match : personne ne pourra t'attaquer dessus">🛡️</button>` : m.weekend && monBouclierWeekend(m.weekend) === m.id ? '<span title="Match protégé">🛡️ protégé</span>' : ''}
         ${badge}
       </div>
       ${groupePronos}
@@ -1502,9 +1514,10 @@ function calculerPoints() {
         if (!pCible || pCible.dom === undefined) return;
         const issueAtt = getIssue(pAtt.dom, pAtt.ext);
         const issueCible = getIssue(pCible.dom, pCible.ext);
+        if (boucliers[journee]?.[cibleUid] === m.id) return; // 🛡️ match protégé
         if (issueAtt === issueCible) return; // issues identiques → pas d'attaque
         const issueReel = getIssue(m.scoreDom, m.scoreExt);
-        const isDouble = getMatchDouble(m.journee) === m.id;
+        const isDouble = !!m.weekend && getMatchDoubleWeekend(m.weekend) === m.id;
         let vol = 2; // toujours 2 pts volés (favorable attaquant ou cible)
         if (isDouble) vol *= 2;
         // Favorable à la cible → elle vole l'attaquant
@@ -1603,6 +1616,7 @@ function calculerPointsWeekend(weekend) {
       if (!pAtt || pAtt.dom === undefined || !pCible || pCible.dom === undefined) return;
       const issueAtt = getIssue(pAtt.dom, pAtt.ext);
       const issueCible = getIssue(pCible.dom, pCible.ext);
+      if (boucliers[weekend]?.[cibleUid] === m.id) return; // 🛡️ match protégé
       if (issueAtt === issueCible) return;
       const issueReel = getIssue(m.scoreDom, m.scoreExt);
       const isDouble = getMatchDoubleWeekend(weekend) === m.id;
@@ -1843,6 +1857,25 @@ function monCoeurWeekend(weekend) {
   return coeurs[weekend]?.[currentUser.uid] || null;
 }
 
+// ---- BOUCLIER 🛡️ : 1 par weekend, protège un match des attaques ----
+window.toggleBouclier = async function(weekend, matchId) {
+  const match = matchs.find(m => m.id === matchId);
+  if (match && estVerrouilleH12Weekend(match)) return toast('🔒 Trop tard, les pronos sont verrouillés', true);
+  const dejaUtilise = boucliers[weekend]?.[currentUser.uid];
+  if (dejaUtilise && dejaUtilise !== matchId) return toast("Tu as déjà utilisé ton bouclier ce weekend !", true);
+  if (dejaUtilise === matchId) {
+    await remove(ref(db, `boucliers/${weekend}/${currentUser.uid}`));
+    toast('Bouclier retiré');
+  } else {
+    await set(ref(db, `boucliers/${weekend}/${currentUser.uid}`), matchId);
+    toast("🛡️ Bouclier activé ! Personne ne pourra t'attaquer sur ce match");
+  }
+}
+
+function monBouclierWeekend(weekend) {
+  return boucliers[weekend]?.[currentUser.uid] || null;
+}
+
 // ---- CHAT ----
 window.envoyerMessage = async function() {
   const input = document.getElementById('chat-input');
@@ -2069,6 +2102,7 @@ window.afficherPronosJoueur = function() {
       const hasScore = m.scoreDom !== null && m.scoreDom !== undefined;
       const isDouble = getMatchDoubleWeekend(we) === m.id;
       const monCoeur = coeurs[we]?.[uid] === m.id;
+      const monBouclier = boucliers[we]?.[uid] === m.id;
       let badge = '';
       if (hasScore && p?.dom !== undefined && p?.ext !== undefined) {
         const mult = (isDouble ? 2 : 1) * (monCoeur ? 2 : 1);
@@ -2078,7 +2112,7 @@ window.afficherPronosJoueur = function() {
       }
       return `
       <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#1a1a1a;border-radius:7px;margin-top:5px;font-size:0.82rem">
-        <span style="flex:1">${m.dom} vs ${m.ext} ${isDouble ? '<span class="double-badge">x2</span>' : ''} ${monCoeur ? '❤️' : ''}</span>
+        <span style="flex:1">${m.dom} vs ${m.ext} ${isDouble ? '<span class="double-badge">x2</span>' : ''} ${monCoeur ? '❤️' : ''} ${monBouclier ? '🛡️' : ''}</span>
         <span style="font-weight:700;color:var(--or)">${p?.dom !== undefined ? fmtScore(p.dom) + ' - ' + fmtScore(p.ext) : '<span style="color:var(--texte-gris)">—</span>'}</span>
         ${badge}
       </div>`;
