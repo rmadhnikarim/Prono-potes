@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pronos entre potes ⚽</title>
-<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#1a7a3c">
+<meta name="theme-color" content="#0E6B43">
 <script>
 // Enregistrement du Service Worker pour les notifications
 if ('serviceWorker' in navigator) {
@@ -50,151 +50,209 @@ function verifierNotificationsH24() {
 }
 </script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow:wght@400;500;600;700&display=swap');
 
+  /* ===== Soirée de match : pelouse de nuit, traits à la craie, tableau d'affichage ===== */
   :root {
-    --vert: #1a7a3c; --vert-clair: #25a355; --blanc: #f5f5f0; --noir: #0d0d0d;
-    --gris: #1e1e1e; --gris2: #2c2c2c; --or: #f0b429; --rouge: #e03434; --texte-gris: #999;
+    --noir: #06241A;          /* nuit de pelouse (fond) */
+    --vert: #0E6B43;          /* pelouse */
+    --vert-clair: #37D98A;    /* vert vif */
+    --blanc: #F4F7F1;         /* craie */
+    --gris: #0A3325;          /* tribune (cartes) */
+    --gris2: #0F4533;         /* panneaux intérieurs */
+    --tableau: #070B09;       /* tableau d'affichage */
+    --or: #FFC21A;            /* ambre du tableau */
+    --bleu: #2F6FE6;          /* maillot */
+    --rouge: #D92E22;         /* carton rouge */
+    --rouge-txt: #FF6E60;
+    --texte-gris: rgba(244,247,241,.62);
+    --ligne: rgba(244,247,241,.16);
+    --font-display: 'Big Shoulders Display', 'Anton', Impact, 'Arial Narrow', sans-serif;
+    --font-body: 'Barlow', 'Segoe UI', Roboto, Arial, sans-serif;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--noir); color: var(--blanc); font-family: 'Inter', sans-serif; min-height: 100vh; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background-color: var(--noir);
+    background-image: repeating-linear-gradient(90deg, rgba(55,217,138,.06) 0 46px, rgba(0,0,0,.10) 46px 92px);
+    color: var(--blanc); font-family: var(--font-body); font-size: 15px; line-height: 1.4; min-height: 100vh;
+  }
+  button, input, select { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+  ::placeholder { color: rgba(244,247,241,.38); }
 
+  /* --- Connexion --- */
   #auth-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 30px 20px; }
-  #auth-screen h1 { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; letter-spacing: 4px; margin-bottom: 6px; }
-  #auth-screen p { color: var(--texte-gris); margin-bottom: 26px; font-size: 0.85rem; text-align: center; }
-  .auth-card { background: var(--gris); border-radius: 16px; padding: 26px; width: 100%; max-width: 400px; border: 1px solid #333; }
-  .auth-tabs { display: flex; gap: 6px; margin-bottom: 20px; background: var(--gris2); border-radius: 10px; padding: 4px; }
-  .auth-tab { flex: 1; padding: 9px; border: none; background: none; color: var(--texte-gris); font-weight: 700; font-size: 0.82rem; border-radius: 7px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; }
-  .auth-tab.active { background: var(--vert-clair); color: #fff; }
-  .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 0.75rem; color: var(--texte-gris); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
-  .field input { width: 100%; background: var(--gris2); border: 1px solid #444; border-radius: 8px; color: var(--blanc); padding: 11px 14px; font-size: 0.9rem; outline: none; }
-  .field input:focus { border-color: var(--vert-clair); }
-  .auth-error { background: rgba(224,52,52,0.15); border: 1px solid var(--rouge); color: #ff8585; padding: 10px 12px; border-radius: 8px; font-size: 0.8rem; margin-bottom: 12px; display: none; }
+  #auth-screen h1 { font-family: var(--font-display); font-size: 3.6rem; line-height: .95; text-align: center; margin-bottom: 12px; text-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  #auth-screen p { color: var(--texte-gris); margin-bottom: 26px; font-size: .95rem; text-align: center; }
+  .auth-card { background: var(--tableau); border-radius: 8px; padding: 24px; width: 100%; max-width: 400px; border: 2px solid rgba(244,247,241,.5); }
+  .auth-tabs { display: flex; margin-bottom: 18px; border: 1.5px solid var(--ligne); border-radius: 6px; overflow: hidden; }
+  .auth-tab { flex: 1; padding: 11px; border: none; background: none; color: var(--texte-gris); font-weight: 700; font-size: .95rem; cursor: pointer; }
+  .auth-tab.active { background: var(--or); color: var(--noir); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: .82rem; font-weight: 600; color: var(--texte-gris); margin-bottom: 5px; }
+  .field input { width: 100%; }
+  .auth-error { background: rgba(217,46,34,.18); border: 1px solid var(--rouge); color: var(--rouge-txt); padding: 10px 12px; border-radius: 6px; font-size: .85rem; margin-bottom: 12px; display: none; }
   .auth-error.show { display: block; }
 
-  header { background: linear-gradient(135deg, var(--vert) 0%, #0e4a24 100%); padding: 18px 20px 14px; text-align: center; border-bottom: 3px solid var(--or); position: relative; }
-  header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: 3px; }
-  header p { color: #a8d8b8; font-size: 0.75rem; margin-top: 3px; }
-  .live-dot { display: inline-block; width: 7px; height: 7px; background: #4cff82; border-radius: 50%; margin-right: 5px; animation: pulse 1.5s infinite; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-  .user-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: var(--gris2); font-size: 0.78rem; color: var(--texte-gris); }
-  .user-bar strong { color: var(--or); }
-  .logout-btn { background: none; border: 1px solid #444; color: var(--texte-gris); border-radius: 6px; padding: 4px 10px; font-size: 0.72rem; cursor: pointer; }
+  /* --- En-tête : bande de pelouse + rond central --- */
+  header {
+    position: relative; overflow: hidden; text-align: center; padding: 22px 20px 22px;
+    background-color: var(--vert);
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 40px, rgba(0,0,0,.08) 40px 80px);
+    border-bottom: 4px solid var(--blanc);
+  }
+  header::before { content: ""; position: absolute; left: 50%; bottom: -78px; width: 170px; height: 170px; margin-left: -85px; border: 2px solid rgba(244,247,241,.3); border-radius: 50%; pointer-events: none; }
+  header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: rgba(244,247,241,.3); pointer-events: none; }
+  header > * { position: relative; z-index: 1; }
+  header h1 { font-family: var(--font-display); font-size: clamp(2.1rem, 9vw, 2.8rem); line-height: 1; letter-spacing: .5px; text-wrap: balance; text-shadow: 0 3px 0 rgba(0,0,0,.28); }
+  header p { margin-top: 8px; font-size: .85rem; font-weight: 500; color: rgba(244,247,241,.88); }
+  .live-dot { display: inline-block; width: 8px; height: 8px; background: var(--or); border-radius: 50%; margin-right: 6px; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+  .user-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: var(--tableau); font-size: .85rem; color: var(--texte-gris); }
+  .user-bar strong { color: var(--or); font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; }
+  .logout-btn { background: none; border: 1.5px solid var(--ligne); color: var(--blanc); border-radius: 4px; padding: 4px 12px; font-size: .8rem; font-weight: 600; cursor: pointer; }
 
+  /* --- Navigation : barre collée en haut --- */
   #app { display: none; }
-  .tabs { display: flex; background: var(--gris); border-bottom: 1px solid #333; overflow-x: auto; }
-  .tab { flex: 1; min-width: 90px; padding: 13px 8px; background: none; border: none; color: var(--texte-gris); font-size: 0.78rem; font-weight: 600; cursor: pointer; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 3px solid transparent; }
+  .tabs { display: flex; position: sticky; top: 0; z-index: 60; background: var(--tableau); border-bottom: 1px solid var(--ligne); overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; padding: 13px 16px; background: none; border: none; border-bottom: 4px solid transparent; color: var(--texte-gris); font-size: .95rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .tab.active { color: var(--or); border-bottom-color: var(--or); }
 
-  .section { display: none; padding: 18px; max-width: 700px; margin: 0 auto; }
+  .section { display: none; padding: 16px; max-width: 720px; margin: 0 auto; }
   .section.active { display: block; }
-  .card { background: var(--gris); border-radius: 12px; padding: 16px; margin-bottom: 14px; border: 1px solid #333; }
-  .card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; letter-spacing: 1px; color: var(--or); margin-bottom: 12px; }
+  .card { background: var(--gris); border-radius: 10px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--ligne); }
+  .card h3, .archive-titre, .match-equipes, .attaque-journee-titre { letter-spacing: .02em; }
+  .card h3 { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.1; color: var(--blanc); margin-bottom: 12px; }
 
-  input[type="text"], input[type="number"], input[type="datetime-local"] { background: var(--gris2); border: 1px solid #444; border-radius: 8px; color: var(--blanc); padding: 9px 13px; font-size: 0.88rem; outline: none; }
-  input:focus { border-color: var(--vert-clair); }
+  /* --- Champs --- */
+  input[type="text"], input[type="number"], input[type="datetime-local"], input[type="date"], input[type="time"], input[type="password"], select {
+    background: rgba(0,0,0,.32); border: 1px solid rgba(244,247,241,.22); border-radius: 6px; color: var(--blanc); padding: 10px 12px; font-size: .95rem; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--or); box-shadow: 0 0 0 3px rgba(255,194,26,.2); }
   .input-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
   .input-row input { flex: 1; min-width: 100px; }
 
-  .btn { padding: 9px 18px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; }
-  .btn-vert { background: var(--vert-clair); color: #fff; }
+  /* --- Boutons : un peu de relief, comme des vrais boutons --- */
+  .btn { padding: 10px 18px; border: none; border-radius: 6px; font-weight: 700; font-size: .92rem; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.35); transition: transform .08s, box-shadow .08s; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  .btn-vert { background: var(--vert-clair); color: var(--noir); }
   .btn-or { background: var(--or); color: var(--noir); }
-  .btn-rouge { background: var(--rouge); color: #fff; font-size: 0.72rem; padding: 5px 10px; }
-  .btn-full { width: 100%; margin-top: 4px; padding: 12px; font-size: 0.9rem; }
-  .btn-ghost { background: transparent; border: 1px solid #555; color: var(--texte-gris); }
+  .btn-rouge { background: var(--rouge); color: #fff; font-size: .8rem; padding: 6px 11px; }
+  .btn-full { width: 100%; margin-top: 4px; padding: 13px; font-size: 1rem; }
+  .btn-ghost { background: transparent; border: 1.5px solid rgba(244,247,241,.4); color: var(--blanc); box-shadow: none; }
 
-  .joueur-tag { display: inline-flex; align-items: center; gap: 8px; background: var(--gris2); border: 1px solid #444; border-radius: 20px; padding: 5px 11px; margin: 3px; font-size: 0.83rem; }
-  .admin-badge { background: var(--or); color: #000; font-size: 0.62rem; padding: 1px 5px; border-radius: 4px; font-weight: 700; margin-left: 4px; }
+  .joueur-tag { display: inline-flex; align-items: center; gap: 8px; background: var(--gris2); border: 1px solid var(--ligne); border-radius: 999px; padding: 5px 12px; margin: 3px; font-size: .9rem; }
+  .admin-badge { background: var(--or); color: var(--tableau); font-size: .66rem; padding: 1px 6px; border-radius: 3px; font-weight: 700; margin-left: 4px; }
 
-  .match-card { background: var(--gris2); border-radius: 10px; padding: 13px; margin-bottom: 10px; border-left: 3px solid var(--vert-clair); }
-  .match-card.locked { border-left-color: var(--rouge); opacity: 0.85; }
+  /* --- Matchs --- */
+  .match-card { background: var(--gris2); border-radius: 8px; padding: 14px; margin-bottom: 10px; border-left: 5px solid var(--vert-clair); }
+  .match-card.locked { border-left-color: var(--rouge); }
   .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
-  .match-equipes { font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; letter-spacing: 1px; }
-  .match-comp { font-size: 0.7rem; color: var(--texte-gris); background: #333; padding: 2px 7px; border-radius: 10px; }
-  .match-heure { font-size: 0.74rem; color: var(--texte-gris); margin-bottom: 8px; }
-  .lock-badge { background: var(--rouge); color: #fff; font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
-  .open-badge { background: var(--vert-clair); color: #fff; font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .match-equipes { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.05; }
+  .match-comp { font-size: .74rem; color: var(--texte-gris); background: rgba(0,0,0,.3); padding: 2px 9px; border-radius: 999px; }
+  .match-heure { font-size: .82rem; color: var(--texte-gris); margin-bottom: 8px; }
+  .lock-badge { background: var(--rouge); color: #fff; font-size: .74rem; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+  .open-badge { background: var(--vert-clair); color: var(--noir); font-size: .74rem; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+  .lock-badge[style*="background:var(--vert-clair)"] { color: var(--noir); }
   .score-reel { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
   .score-reel input { width: 56px; text-align: center; }
 
-  .mes-pronos-row { display: flex; align-items: center; gap: 10px; background: #252525; border-radius: 8px; padding: 12px; margin-top: 8px; }
-  .mes-pronos-row input { width: 56px; text-align: center; padding: 9px; font-size: 1rem; }
-  .mes-pronos-row.locked input { opacity: 0.5; pointer-events: none; }
-  .vs-txt { color: var(--texte-gris); font-weight: 700; }
-  .coeur-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; padding: 0; line-height: 1; transition: transform 0.2s; }
-  .coeur-btn:hover { transform: scale(1.2); }
-  .bouclier-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; padding: 0; line-height: 1; opacity: 0.35; transition: transform 0.2s, opacity 0.2s; }
-  .bouclier-btn:hover { transform: scale(1.2); }
-  .bouclier-btn.actif { opacity: 1; filter: drop-shadow(0 0 4px #3498db); }
-  .double-badge { background: linear-gradient(135deg, #f0b429, #e03434); color: #fff; font-size: 0.7rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
-  .star-badge { background: linear-gradient(135deg, #fff176, #ffd600); color: #000; font-size: 0.7rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
-  .star-banner { background: linear-gradient(135deg, #fff176 0%, #ffd600 100%); color: #000; font-size: 0.78rem; font-weight: 700; padding: 5px 10px; border-radius: 6px; margin-bottom: 6px; text-align: center; }
-  .match-double-banner { background: linear-gradient(135deg, #f0b429 0%, #c87800 100%); color: #000; font-size: 0.78rem; font-weight: 700; padding: 5px 10px; border-radius: 6px; margin-bottom: 6px; text-align: center; }
-  .weekend-tag { font-size: 0.68rem; padding: 2px 7px; border-radius: 10px; font-weight: 700; }
+  /* --- Tableau d'affichage : l'élément signature --- */
+  .score-panel { display: inline-flex; align-items: center; gap: 12px; background: var(--tableau); border: 1px solid rgba(255,194,26,.42); border-radius: 4px; padding: 4px 14px 4px 12px; margin: 2px 0 8px; box-shadow: inset 0 2px 10px rgba(0,0,0,.7); }
+  .score-lbl { font-size: .74rem; font-weight: 600; color: var(--texte-gris); }
+  .score-num { font-family: var(--font-display); font-size: 2.4rem; line-height: 1; color: var(--or); letter-spacing: 2px; text-shadow: 0 0 14px rgba(255,194,26,.35); }
+  .score-num i { font-style: normal; color: rgba(255,194,26,.5); margin: 0 .12em; }
+  .score-panel.sm { padding: 2px 10px; margin: 0; }
+  .score-panel.sm .score-num { font-size: 1.75rem; }
+  .score-panel.muted { border-color: var(--ligne); }
+  .score-panel.muted .score-num { color: var(--blanc); text-shadow: none; }
+  .score-panel.muted .score-num i { color: rgba(244,247,241,.4); }
 
-  .podium { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; align-items: flex-end; }
-  .podium-item { text-align: center; padding: 10px; border-radius: 10px; min-width: 85px; }
-  .podium-item.p1 { background: linear-gradient(180deg, #f0b429 0%, #c8860e 100%); color: #000; order: 2; }
-  .podium-item.p2 { background: linear-gradient(180deg, #aaa 0%, #777 100%); color: #fff; order: 1; }
-  .podium-item.p3 { background: linear-gradient(180deg, #cd7f32 0%, #8b4513 100%); color: #fff; order: 3; }
-  .podium-emoji { font-size: 1.6rem; }
-  .podium-nom { font-weight: 700; font-size: 0.82rem; margin-top: 3px; }
-  .podium-pts { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; }
+  /* --- Mes pronos --- */
+  .mes-pronos-row { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,.24); border-radius: 6px; padding: 12px; margin-top: 8px; flex-wrap: wrap; }
+  .mes-pronos-row input { width: 56px; text-align: center; padding: 9px; font-size: 1rem; }
+  .mes-pronos-row.locked input { opacity: .5; pointer-events: none; }
+  .sel-score { background: var(--tableau); color: var(--or); border: 1px solid rgba(255,194,26,.45); border-radius: 4px; font-family: var(--font-display); font-size: 1.8rem; line-height: 1; padding: 3px 8px; min-width: 58px; }
+  .vs-txt { color: var(--texte-gris); font-weight: 700; }
+  .mes-pronos-row > span:first-child { font-size: .85rem; color: var(--texte-gris); }
+  .bonus-btns { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
+  .coeur-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 0; line-height: 1; transition: transform .15s; }
+  .coeur-btn:active { transform: scale(1.25); }
+  .bouclier-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; padding: 0; line-height: 1; opacity: .35; transition: transform .15s, opacity .15s; }
+  .bouclier-btn:active { transform: scale(1.25); }
+  .bouclier-btn.actif { opacity: 1; filter: drop-shadow(0 0 5px #4FA3FF); }
+  .double-badge { background: var(--bleu); color: #fff; font-size: .74rem; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+  .star-badge { background: #FFE14A; color: var(--tableau); font-size: .74rem; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+  .star-banner { background: #FFE14A; color: var(--tableau); font-family: var(--font-display); font-size: 1.05rem; padding: 4px 10px; border-radius: 4px; margin-bottom: 8px; text-align: center; }
+  .match-double-banner { background: var(--bleu); color: #fff; font-family: var(--font-display); font-size: 1.05rem; padding: 4px 10px; border-radius: 4px; margin-bottom: 8px; text-align: center; }
+  .weekend-tag { font-size: .74rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+
+  /* --- Classement --- */
+  .podium { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin-bottom: 18px; }
+  .podium-item { flex: 1; max-width: 120px; text-align: center; padding: 10px 6px 12px; border-radius: 6px 6px 0 0; color: var(--tableau); }
+  .podium-item.p1 { order: 2; padding-top: 32px; background: var(--or); }
+  .podium-item.p2 { order: 1; padding-top: 20px; background: #D5DDD8; }
+  .podium-item.p3 { order: 3; padding-top: 10px; background: #E58F3F; }
+  .podium-emoji { font-size: 1.8rem; line-height: 1.1; }
+  .podium-nom { font-weight: 700; font-size: .9rem; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .podium-pts { font-family: var(--font-display); font-size: 2rem; line-height: 1; }
 
   .classement-table { width: 100%; border-collapse: collapse; }
-  .classement-table th { font-size: 0.7rem; text-transform: uppercase; color: var(--texte-gris); padding: 7px 9px; text-align: left; border-bottom: 1px solid #333; }
-  .classement-table td { padding: 9px; font-size: 0.85rem; border-bottom: 1px solid #222; }
+  .classement-table th { font-size: .8rem; font-weight: 600; color: var(--texte-gris); padding: 7px 5px; text-align: left; border-bottom: 2px solid var(--ligne); white-space: nowrap; }
+  .classement-table td { padding: 9px 5px; font-size: .92rem; border-bottom: 1px solid rgba(244,247,241,.08); white-space: nowrap; }
+  .classement-table td:nth-child(2) { white-space: normal; min-width: 96px; }
   #classement .card, .archive-body { overflow-x: auto; }
-  .classement-table th, .classement-table td { padding-left: 5px; padding-right: 5px; }
-  .rang { font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; color: var(--texte-gris); }
-  .pts-badge { font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; color: var(--or); }
+  .rang { font-family: var(--font-display); font-size: 1.3rem; color: var(--texte-gris); }
+  .pts-badge { font-family: var(--font-display); font-size: 1.6rem; color: var(--or); }
 
-  .empty-state { text-align: center; padding: 36px 20px; color: var(--texte-gris); font-size: 0.88rem; }
+  .empty-state { text-align: center; padding: 36px 20px; color: var(--texte-gris); font-size: .95rem; }
   .empty-state span { font-size: 2.2rem; display: block; margin-bottom: 8px; }
-  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--vert-clair); color: #fff; padding: 10px 22px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; white-space: nowrap; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--tableau); color: var(--or); border: 1px solid var(--or); padding: 10px 20px; border-radius: 6px; font-size: .92rem; font-weight: 600; text-align: center; width: max-content; max-width: 92vw; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 999; }
   .toast.show { opacity: 1; }
-  .toast.error { background: var(--rouge); }
-  .loading { text-align: center; padding: 20px; color: var(--texte-gris); font-size: 0.85rem; }
+  .toast.error { background: var(--rouge); color: #fff; border-color: transparent; }
+  .loading { text-align: center; padding: 20px; color: var(--texte-gris); font-size: .9rem; }
 
-  .archive-item { background: var(--gris); border-radius: 10px; margin-bottom: 10px; border: 1px solid #333; overflow: hidden; }
+  /* --- Menus déroulants --- */
+  .archive-item { background: var(--gris); border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--ligne); overflow: hidden; }
   .archive-header { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; cursor: pointer; user-select: none; }
-  .archive-header:hover { background: #252525; }
-  .archive-titre { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 1px; color: var(--blanc); }
-  .archive-chevron { color: var(--texte-gris); font-size: 0.8rem; transition: transform 0.2s; }
+  .archive-header:active { background: rgba(255,255,255,.05); }
+  .archive-titre { font-family: var(--font-display); font-size: 1.25rem; color: var(--blanc); }
+  .archive-meta { font-size: .8rem; color: var(--texte-gris); }
+  .archive-chevron { color: var(--or); font-size: .8rem; transition: transform .2s; }
   .archive-chevron.open { transform: rotate(180deg); }
   .archive-body { display: none; padding: 0 12px 12px; }
   .archive-body.open { display: block; }
+  .archive-card { background: var(--gris); border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--ligne); overflow: hidden; }
 
-  .archive-card { background: var(--gris); border-radius: 12px; margin-bottom: 10px; border: 1px solid #333; overflow: hidden; }
-  .archive-header { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; cursor: pointer; }
-  .archive-header:hover { background: #252525; }
-  .archive-titre { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 1px; color: var(--blanc); }
-  .archive-meta { font-size: 0.75rem; color: var(--texte-gris); }
-  .archive-chevron { color: var(--texte-gris); font-size: 0.8rem; transition: transform 0.2s; }
-  .archive-chevron.open { transform: rotate(180deg); }
-  .archive-body { display: none; padding: 0 12px 12px; }
-  .archive-body.open { display: block; }
-
-  .preview-match { display: flex; align-items: center; gap: 10px; background: #252525; border-radius: 8px; padding: 10px 12px; margin-top: 6px; }
-  .preview-match input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--vert-clair); }
-  .preview-match-info { flex: 1; font-size: 0.83rem; }
+  .preview-match { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.24); border-radius: 6px; padding: 10px 12px; margin-top: 6px; }
+  .preview-match input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--or); }
+  .preview-match-info { flex: 1; font-size: .9rem; }
   .preview-match-teams { font-weight: 600; }
-  .preview-match-time { color: var(--texte-gris); font-size: 0.74rem; }
-  .preview-already { opacity: 0.45; }
-  .preview-already-tag { font-size: 0.68rem; color: var(--texte-gris); background: #333; padding: 2px 7px; border-radius: 6px; }
+  .preview-match-time { color: var(--texte-gris); font-size: .8rem; }
+  .preview-already { opacity: .45; }
+  .preview-already-tag { font-size: .72rem; color: var(--texte-gris); background: rgba(0,0,0,.3); padding: 2px 8px; border-radius: 4px; }
 
-  .attaque-card { background: var(--gris2); border-radius: 10px; padding: 14px; margin-bottom: 12px; border-left: 3px solid var(--rouge); }
+  /* --- Attaque --- */
+  .attaque-card { background: var(--gris2); border-radius: 8px; padding: 14px; margin-bottom: 12px; border-left: 5px solid var(--rouge); }
   .attaque-card.choisie { border-left-color: var(--or); }
-  .attaque-card.fermee { opacity: 0.6; border-left-color: #444; }
-  .attaque-journee-titre { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 1px; color: var(--or); margin-bottom: 4px; }
-  .attaque-sous { font-size: 0.76rem; color: var(--texte-gris); margin-bottom: 10px; }
-  .cible-select { width: 100%; background: var(--gris); border: 1px solid #444; border-radius: 8px; color: var(--blanc); padding: 10px 12px; font-size: 0.88rem; outline: none; margin-bottom: 8px; }
-  .cible-choisie-box { background: rgba(240,180,41,0.12); border: 1px solid var(--or); border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: var(--or); font-weight: 600; }
-  .vol-result { font-size: 0.78rem; padding: 6px 10px; border-radius: 8px; margin-top: 8px; font-weight: 600; }
-  .vol-success { background: rgba(37,163,85,0.15); color: var(--vert-clair); }
-  .vol-fail { background: rgba(224,52,52,0.12); color: #ff8585; }
-  .vol-badge-table { font-size: 0.68rem; padding: 1px 6px; border-radius: 5px; font-weight: 700; margin-left: 4px; }
+  .attaque-card.fermee { opacity: .8; border-left-color: rgba(244,247,241,.22); }
+  .attaque-journee-titre { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.1; color: var(--or); margin-bottom: 4px; }
+  .attaque-sous { font-size: .82rem; color: var(--texte-gris); margin-bottom: 10px; }
+  .cible-select { width: 100%; margin-bottom: 8px; }
+  .cible-choisie-box { background: rgba(255,194,26,.12); border: 1px solid var(--or); border-radius: 6px; padding: 10px 12px; font-size: .92rem; color: var(--or); font-weight: 600; }
+  .vol-result { font-size: .85rem; padding: 6px 10px; border-radius: 6px; margin-top: 8px; font-weight: 600; }
+  .vol-success { background: rgba(55,217,138,.15); color: var(--vert-clair); }
+  .vol-fail { background: rgba(217,46,34,.15); color: var(--rouge-txt); }
+  .vol-badge-table { font-size: .72rem; padding: 1px 6px; border-radius: 4px; font-weight: 700; margin-left: 4px; }
+
+  /* --- Chat --- */
+  .bulle { background: var(--gris2); color: var(--blanc); border: 1px solid var(--ligne); padding: 9px 13px; border-radius: 12px 12px 12px 2px; max-width: 82%; font-size: .95rem; word-break: break-word; }
+  .bulle.moi { background: var(--or); color: var(--noir); border-color: transparent; border-radius: 12px 12px 2px 12px; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -219,7 +277,7 @@ function verifierNotificationsH24() {
     </div>
     <div class="field">
       <label>Mot de passe</label>
-      <input type="text" id="password-input" placeholder="6 caractères minimum">
+      <input type="password" id="password-input" autocomplete="current-password" placeholder="6 caractères minimum">
     </div>
     <button class="btn btn-or btn-full" id="auth-submit" onclick="doLogin()">Se connecter</button>
   </div>
@@ -247,6 +305,12 @@ function verifierNotificationsH24() {
   </div>
 
   <div id="matchs" class="section active">
+    <div class="archive-item" id="admin-tools" style="display:none">
+      <div class="archive-header" onclick="toggleArchive('admin-tools-body', this)">
+        <span class="archive-titre">🛠️ Outils admin</span>
+        <span class="archive-chevron">▼</span>
+      </div>
+      <div class="archive-body" id="admin-tools-body" style="padding-top:4px">
     <div class="card" id="admin-import-api" style="display:none">
       <h3>🌐 Importer des matchs (auto)</h3>
       <div class="input-row">
@@ -294,11 +358,11 @@ function verifierNotificationsH24() {
       </div>
       <div class="input-row">
         <div style="flex:1">
-          <label style="display:block;font-size:0.72rem;color:var(--texte-gris);text-transform:uppercase;margin-bottom:4px">Date du match</label>
+          <label style="display:block;font-size:0.72rem;color:var(--texte-gris);margin-bottom:4px">Date du match</label>
           <input type="date" id="date-input" style="width:100%">
         </div>
         <div style="flex:1">
-          <label style="display:block;font-size:0.72rem;color:var(--texte-gris);text-transform:uppercase;margin-bottom:4px">Heure du match</label>
+          <label style="display:block;font-size:0.72rem;color:var(--texte-gris);margin-bottom:4px">Heure du match</label>
           <input type="time" id="time-input" style="width:100%">
         </div>
       </div>
@@ -307,11 +371,11 @@ function verifierNotificationsH24() {
     <div class="card" id="admin-add-question" style="display:none">
       <h3>❓ Ajouter une question bonus</h3>
       <div class="field" style="margin-bottom:10px">
-        <label style="display:block;font-size:0.72rem;color:var(--texte-gris);text-transform:uppercase;margin-bottom:4px">Question</label>
+        <label style="display:block;font-size:0.72rem;color:var(--texte-gris);margin-bottom:4px">Question</label>
         <input type="text" id="question-input" placeholder="Ex: Qui sera meilleur buteur ?" style="width:100%">
       </div>
       <div class="field" style="margin-bottom:10px">
-        <label style="display:block;font-size:0.72rem;color:var(--texte-gris);text-transform:uppercase;margin-bottom:4px">Weekend (W-E)</label>
+        <label style="display:block;font-size:0.72rem;color:var(--texte-gris);margin-bottom:4px">Weekend (W-E)</label>
         <input type="text" id="question-journee-input" placeholder="Ex: W1, W2..." style="width:100%">
       </div>
       <div id="question-options-liste">
@@ -320,6 +384,8 @@ function verifierNotificationsH24() {
       </div>
       <button class="btn btn-ghost btn-full" style="margin-bottom:8px" onclick="ajouterChoix()">+ Ajouter un choix</button>
       <button class="btn btn-vert btn-full" onclick="ajouterQuestion()">✓ Créer la question</button>
+    </div>
+    </div>
     </div>
     <div id="matchs-liste"><div class="loading">Chargement...</div></div>
   </div>
@@ -334,7 +400,7 @@ function verifierNotificationsH24() {
 
   <div id="classement" class="section">
     <div class="legende" style="margin-bottom:12px">
-      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;color:var(--or)">🏆 Classement Général</div>
+      <div style="font-family:var(--font-display);font-size:1.1rem;letter-spacing:1px;color:var(--or)">🏆 Classement Général</div>
     </div>
     <div id="podium-zone"></div>
     <div class="card">
@@ -343,7 +409,7 @@ function verifierNotificationsH24() {
         <tbody id="classement-body"><tr><td colspan="7"><div class="loading">Chargement...</div></td></tr></tbody>
       </table>
     </div>
-    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;color:var(--or);margin:16px 0 8px">📅 Archives par journée</div>
+    <div style="font-family:var(--font-display);font-size:1.1rem;letter-spacing:1px;color:var(--or);margin:16px 0 8px">📅 Archives par journée</div>
     <div id="archives-liste"></div>
   </div>
 
@@ -499,6 +565,7 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('admin-add-match').style.display = currentUserData.isAdmin ? 'block' : 'none';
     document.getElementById('admin-import-api').style.display = currentUserData.isAdmin ? 'block' : 'none';
     document.getElementById('admin-add-question').style.display = currentUserData.isAdmin ? 'block' : 'none';
+    document.getElementById('admin-tools').style.display = currentUserData.isAdmin ? 'block' : 'none';
     ecouterDonnees();
     if (currentUserData.isAdmin) {
       setInterval(actualiserScoresAPI, 5 * 60 * 1000);
@@ -713,7 +780,7 @@ window.chercherMatchsAPI = async function() {
     if (dernierResultatAPI.some(m => !matchs.some(x => x.apiId === m.id))) {
       previewEl.innerHTML += `
         <div style="margin-top:10px">
-          <label style="display:block;font-size:0.75rem;color:var(--texte-gris);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Weekend (ex: W1, W2...)</label>
+          <label style="display:block;font-size:0.75rem;color:var(--texte-gris);letter-spacing:1px;margin-bottom:5px">Weekend (ex: W1, W2...)</label>
           <input type="text" id="weekend-perso-input" placeholder="Ex: W1" style="width:100%;margin-bottom:8px">
         </div>
         <button class="btn btn-vert btn-full" onclick="importerSelection()">📥 Importer la sélection</button>`;
@@ -917,7 +984,7 @@ function renderMatchs() {
         ${locked ? '<span class="lock-badge">🔒 Verrouillé</span>' : '<span class="open-badge">🔓 Ouvert</span>'}
       </div>
       <div class="match-heure">🕐 ${formatHeure(m.heure)}</div>
-      ${hasScore ? `<div style="color:var(--or);font-family:'Bebas Neue',sans-serif;font-size:1.2rem;margin-bottom:6px">Score final : ${m.scoreDom} - ${m.scoreExt}</div>` : ''}
+      ${hasScore ? `<div class="score-panel"><span class="score-lbl">Score final</span><span class="score-num">${m.scoreDom}<i>–</i>${m.scoreExt}</span></div>` : ''}
       ${adminBlock}
     </div>`;
   }
@@ -942,12 +1009,12 @@ function renderMatchs() {
   let html = '';
 
   if (ouverts.length) {
-    html += `<div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--vert-clair);margin-bottom:8px">🔓 Matchs à venir</div>`;
+    html += `<div style="font-family:var(--font-display);font-size:1rem;letter-spacing:1px;color:var(--vert-clair);margin-bottom:8px">🔓 Matchs à venir</div>`;
     html += ouverts.map(matchCard).join('');
   }
 
   if (weekends.length || passesSansWE.length) {
-    html += `<div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--texte-gris);margin:16px 0 8px">📦 Matchs passés</div>`;
+    html += `<div style="font-family:var(--font-display);font-size:1rem;letter-spacing:1px;color:var(--texte-gris);margin:16px 0 8px">📦 Matchs passés</div>`;
 
     // Weekends en ordre décroissant
     html += weekends.map(we => {
@@ -957,7 +1024,7 @@ function renderMatchs() {
       return `
       <div class="archive-item" style="margin-bottom:8px;border-left:3px solid ${weColor}">
         <div class="archive-header" onclick="toggleArchive('${arcId}', this)">
-          <span class="archive-titre" style="color:${weColor}">🗓️ ${we} <span style="font-size:0.75rem;color:var(--texte-gris);font-family:'Inter',sans-serif">(${matchsW.length} match${matchsW.length > 1 ? 's' : ''})</span></span>
+          <span class="archive-titre" style="color:${weColor}">🗓️ ${we} <span style="font-size:0.75rem;color:var(--texte-gris);font-family:var(--font-body)">(${matchsW.length} match${matchsW.length > 1 ? 's' : ''})</span></span>
           <span class="archive-chevron">▼</span>
         </div>
         <div class="archive-body" id="${arcId}">
@@ -972,7 +1039,7 @@ function renderMatchs() {
       html += `
       <div class="archive-item" style="margin-bottom:8px">
         <div class="archive-header" onclick="toggleArchive('${arcId}', this)">
-          <span class="archive-titre">📅 Sans weekend <span style="font-size:0.75rem;color:var(--texte-gris);font-family:'Inter',sans-serif">(${passesSansWE.length} match${passesSansWE.length > 1 ? 's' : ''})</span></span>
+          <span class="archive-titre">📅 Sans weekend <span style="font-size:0.75rem;color:var(--texte-gris);font-family:var(--font-body)">(${passesSansWE.length} match${passesSansWE.length > 1 ? 's' : ''})</span></span>
           <span class="archive-chevron">▼</span>
         </div>
         <div class="archive-body" id="${arcId}">
@@ -1032,9 +1099,9 @@ function getRankEmoji(i, total) {
 }
 
 // Palette de couleurs par weekend
-const WEEKEND_COLORS = ['#e74c3c','#3498db','#9b59b6','#e67e22','#1abc9c','#e91e8c','#00bcd4','#ff5722','#8bc34a','#ffc107','#673ab7','#009688'];
+const WEEKEND_COLORS = ['#FF5A4F','#4FA3FF','#B77CFF','#FF9A3C','#2FD6B5','#FF5FA8','#35D0E6','#FF7A45','#9BE04D','#FFD23F','#8E9BFF','#3DDC97'];
 function getWeekendColor(weekend) {
-  if (!weekend) return '#333';
+  if (!weekend) return 'rgba(244,247,241,.16)';
   let hash = 0;
   for (const c of weekend) hash = (hash * 31 + c.charCodeAt(0)) & 0xffffffff;
   return WEEKEND_COLORS[Math.abs(hash) % WEEKEND_COLORS.length];
@@ -1173,7 +1240,7 @@ function renderAttaque() {
           const dispo = issuesDiff && nbAttaques < 2 && !protege;
           const isDouble = getMatchDoubleWeekend(weekend) === m.id;
           return `
-          <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:${dispo ? '#1a2a1a' : '#1a1a1a'};border-radius:6px;margin-top:4px;border:1px solid ${dispo ? 'var(--vert-clair)' : '#333'}">
+          <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:${dispo ? 'rgba(55,217,138,.14)' : 'rgba(0,0,0,.30)'};border-radius:6px;margin-top:4px;border:1px solid ${dispo ? 'var(--vert-clair)' : 'rgba(244,247,241,.16)'}">
             <div style="flex:1;font-size:0.78rem">
               <div>${m.dom} vs ${m.ext} ${isDouble ? '<span class="double-badge">x2</span>' : ''}</div>
               <div style="color:${hasProno ? 'var(--or)' : 'var(--texte-gris)'}">Prono : ${hasProno ? fmtScore(p.dom) + ' - ' + fmtScore(p.ext) : '—'}</div>
@@ -1210,7 +1277,7 @@ function renderAttaque() {
               const mRec = matchs.find(m => m.id === a?.matchId);
               return `<div style="background:rgba(224,52,52,0.1);border:1px solid var(--rouge);border-radius:8px;padding:8px 12px;font-size:0.82rem;margin-top:6px">⚔️ <strong>${attaquant}</strong> t'attaque sur <strong>${mRec ? mRec.dom + ' vs ' + mRec.ext : '?'}</strong></div>`;
             }).join('');
-          return recues ? `<div style="margin-top:12px;font-size:0.78rem;color:var(--rouge);font-weight:700">🎯 Attaques reçues :</div>${recues}` : '';
+          return recues ? `<div style="margin-top:12px;font-size:0.78rem;color:var(--rouge-txt);font-weight:700">🎯 Attaques reçues :</div>${recues}` : '';
         })()}`;
 
     } else if (matchsEnAttente.length) {
@@ -1248,9 +1315,9 @@ function renderMesPronos() {
         badge = `<span class="lock-badge" style="background:var(--vert-clair)">+${pts} 🎯 Exact !</span>`;
       } else if (getIssue(p.dom, p.ext) === getIssue(m.scoreDom, m.scoreExt)) {
         const pts = (isStar ? 2 : 1) * mult;
-        badge = `<span class="lock-badge" style="background:#555">+${pts} ✅ Bonne issue</span>`;
+        badge = `<span class="lock-badge" style="background:rgba(244,247,241,.32)">+${pts} ✅ Bonne issue</span>`;
       } else if (hasScore) {
-        badge = isStar ? '<span class="lock-badge" style="background:var(--rouge)">-1 ❌</span>' : '<span class="lock-badge" style="background:#333">0 ❌</span>';
+        badge = isStar ? '<span class="lock-badge" style="background:var(--rouge)">-1 ❌</span>' : '<span class="lock-badge" style="background:rgba(244,247,241,.16)">0 ❌</span>';
       }
     }
     let statutBadge = '';
@@ -1265,21 +1332,24 @@ function renderMesPronos() {
         const pj = pronos[m.id]?.[uid];
         const isMe = uid === currentUser.uid;
         let resultBadge = '';
-        if (hasScore && pj?.dom !== undefined && pj?.ext !== undefined) {
-          if (scoreExact(pj, m)) resultBadge = '<span style="color:var(--vert-clair);font-weight:700">🎯 +3</span>';
-          else if (getIssue(pj.dom, pj.ext) === getIssue(m.scoreDom, m.scoreExt)) resultBadge = '<span style="color:#aaa">✅ +1</span>';
-          else resultBadge = '<span style="color:#555">❌ 0</span>';
+        const dj = hasScore ? detailPtsMatch(uid, m) : null;
+        if (dj) {
+          const t = dj.total;
+          resultBadge = dj.kind === 'exact' ? `<span style="color:var(--vert-clair);font-weight:700">🎯 +${t}</span>`
+            : dj.kind === 'issue' ? `<span style="color:#C3D2C9">✅ +${t}</span>`
+            : t < 0 ? `<span style="color:var(--rouge-txt)">❌ ${t}</span>`
+            : '<span style="color:rgba(244,247,241,.32)">❌ 0</span>';
         }
         return `
-        <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;background:${isMe ? 'rgba(37,163,85,0.1)' : '#1a1a1a'};border-radius:6px;margin-top:4px;font-size:0.82rem">
+        <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;background:${isMe ? 'rgba(55,217,138,0.1)' : 'rgba(0,0,0,.30)'};border-radius:6px;margin-top:4px;font-size:0.82rem">
           <span style="flex:1;color:${isMe ? 'var(--vert-clair)' : 'var(--blanc)'}">${isMe ? '👤 Toi' : j.pseudo}</span>
           <span style="font-weight:700">${pj?.dom !== undefined ? fmtScore(pj.dom) + ' - ' + fmtScore(pj.ext) : '<span style="color:var(--texte-gris)">—</span>'}</span>
           ${resultBadge}
         </div>`;
       }).join('');
       groupePronos = `
-        <div style="margin-top:10px;border-top:1px solid #333;padding-top:10px">
-          <div style="font-size:0.72rem;color:var(--texte-gris);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">👁️ Pronos du groupe</div>
+        <div style="margin-top:10px;border-top:1px solid rgba(244,247,241,.16);padding-top:10px">
+          <div style="font-size:0.72rem;color:var(--texte-gris);letter-spacing:1px;margin-bottom:6px">👁️ Pronos du groupe</div>
           ${lignes}
         </div>`;
     }
@@ -1291,26 +1361,28 @@ function renderMesPronos() {
     const isStarM = m.weekend && getMatchStarWeekend(m.weekend) === m.id;
     return `
     <div class="card" style="border-left:4px solid ${isStarM ? '#ffd600' : weColor}">
-      ${isStarM ? '<div class="star-banner">⭐ MATCH STAR — Exact +6pts · Issue +2pts · Raté -1pt</div>' : ''}
+      ${isStarM ? '<div class="star-banner">⭐ MATCH STAR · exact +6 · issue +2 · raté −1</div>' : ''}
       ${m.weekend && getMatchDoubleWeekend(m.weekend) === m.id ? '<div class="match-double-banner">🎲 MATCH DOUBLE — Points x2 !</div>' : ''}
       <h3>${m.dom} vs ${m.ext} <span style="font-size:0.72rem;color:var(--texte-gris)">${m.comp}</span> ${m.weekend ? `<span class="weekend-tag" style="background:${weColor}33;color:${weColor}">${m.weekend}</span>` : ''}</h3>
       <div class="match-heure">🕐 ${formatHeure(m.heure)} ${statutBadge}</div>
-      ${hasScore ? `<div style="margin:6px 0 2px;font-size:0.85rem;color:var(--texte-gris)">🏁 Résultat : <strong style="font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:1px;color:var(--vert-clair)">${m.scoreDom} - ${m.scoreExt}</strong></div>` : ''}
+      ${hasScore ? `<div class="score-panel sm"><span class="score-lbl">Résultat</span><span class="score-num">${m.scoreDom}<i>–</i>${m.scoreExt}</span></div>` : ''}
       <div class="mes-pronos-row ${lockedH4 ? 'locked' : ''}">
         <span>Ton prono :</span>
         ${!lockedH4 ? `
-          <select onchange="savMonProno('${m.id}','dom',this.value)" style="background:var(--gris2);border:1px solid #444;border-radius:8px;color:#fff;padding:8px;font-size:0.9rem">
+          <select onchange="savMonProno('${m.id}','dom',this.value)" class="sel-score">
             <option value="">-</option>${scoreOptions}
           </select>
           <span class="vs-txt">-</span>
-          <select onchange="savMonProno('${m.id}','ext',this.value)" style="background:var(--gris2);border:1px solid #444;border-radius:8px;color:#fff;padding:8px;font-size:0.9rem">
+          <select onchange="savMonProno('${m.id}','ext',this.value)" class="sel-score">
             <option value="">-</option>${scoreOptionsExt}
           </select>
         ` : `
-          <span style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--or)">${p.dom !== undefined ? fmtScore(p.dom) : '?'} - ${p.ext !== undefined ? fmtScore(p.ext) : '?'}</span>
+          <span class="score-panel sm muted"><span class="score-num">${p.dom !== undefined ? fmtScore(p.dom) : '?'}<i>–</i>${p.ext !== undefined ? fmtScore(p.ext) : '?'}</span></span>
         `}
+        <span class="bonus-btns">
         ${!lockedH4 && m.weekend ? `<button class="coeur-btn ${monCoeurWeekend(m.weekend) === m.id ? 'actif' : ''}" onclick="toggleCoeur('${jsq(m.weekend)}','${m.id}')" title="Doubler les points de ce match">${monCoeurWeekend(m.weekend) === m.id ? '❤️' : '🤍'}</button>` : m.weekend && monCoeurWeekend(m.weekend) === m.id ? '<span>❤️ x2</span>' : ''}
         ${!lockedH4 && m.weekend ? `<button class="bouclier-btn ${monBouclierWeekend(m.weekend) === m.id ? 'actif' : ''}" onclick="toggleBouclier('${jsq(m.weekend)}','${m.id}')" title="Protéger ce match : personne ne pourra t'attaquer dessus">🛡️</button>` : m.weekend && monBouclierWeekend(m.weekend) === m.id ? '<span title="Match protégé">🛡️ protégé</span>' : ''}
+        </span>
         ${badge}
       </div>
       ${groupePronos}
@@ -1345,15 +1417,15 @@ function renderMesPronos() {
   const questionsFermees = Object.entries(questions).filter(([, q]) => q.reponseCorrecte !== null && q.reponseCorrecte !== undefined);
 
   if (questionsOuvertes.length) {
-    html += `<div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;color:#9b59b6;margin-bottom:8px">❓ Questions bonus</div>`;
+    html += `<div style="font-family:var(--font-display);font-size:1rem;letter-spacing:1px;color:#B77CFF;margin-bottom:8px">❓ Questions bonus</div>`;
     questionsOuvertes.forEach(([qId, q]) => {
       const myRep = window._reponsesQuestions?.[qId]?.[currentUser.uid];
       html += `
-      <div class="card" style="border-left:3px solid #9b59b6">
+      <div class="card" style="border-left:3px solid #B77CFF">
         <h3 style="color:#c39bd3">${q.question} <span style="font-size:0.72rem;color:var(--texte-gris)">${q.weekend} · 3 pts</span></h3>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
           ${q.options.map((opt, i) => `
-          <button onclick="repondreQuestion('${qId}',${i})" style="background:${myRep === i ? 'var(--vert-clair)' : '#1a1a1a'};border:1px solid ${myRep === i ? 'var(--vert-clair)' : '#444'};border-radius:8px;color:#fff;padding:10px 14px;text-align:left;cursor:pointer;font-size:0.85rem">
+          <button onclick="repondreQuestion('${qId}',${i})" style="background:${myRep === i ? 'var(--vert-clair)' : 'rgba(0,0,0,.30)'};border:1px solid ${myRep === i ? 'var(--vert-clair)' : 'rgba(244,247,241,.22)'};border-radius:8px;color:#fff;padding:10px 14px;text-align:left;cursor:pointer;font-size:0.85rem">
             ${opt} ${myRep === i ? '✓' : ''}
           </button>`).join('')}
         </div>
@@ -1362,12 +1434,12 @@ function renderMesPronos() {
   }
 
   if (ouverts.length) {
-    html += `<div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--vert-clair);margin-bottom:8px">🔓 Matchs à venir</div>`;
+    html += `<div style="font-family:var(--font-display);font-size:1rem;letter-spacing:1px;color:var(--vert-clair);margin-bottom:8px">🔓 Matchs à venir</div>`;
     html += ouverts.map(matchCard).join('');
   }
 
   if (weekends.length) {
-    html += `<div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--texte-gris);margin:16px 0 8px">📦 Matchs passés</div>`;
+    html += `<div style="font-family:var(--font-display);font-size:1rem;letter-spacing:1px;color:var(--texte-gris);margin:16px 0 8px">📦 Matchs passés</div>`;
     html += weekends.map(we => {
       const matchsW = passes.filter(m => m.weekend === we);
       const qsFermees = questionsFermees.filter(([, q]) => q.weekend === we);
@@ -1375,7 +1447,7 @@ function renderMesPronos() {
       return `
       <div class="archive-item" style="margin-bottom:8px">
         <div class="archive-header" onclick="toggleArchive('${arcId}', this)">
-          <span class="archive-titre">🗓️ ${we} <span style="font-size:0.75rem;color:var(--texte-gris);font-family:'Inter',sans-serif">(${matchsW.length} match${matchsW.length > 1 ? 's' : ''}${qsFermees.length ? ' + ' + qsFermees.length + ' ❓' : ''})</span></span>
+          <span class="archive-titre">🗓️ ${we} <span style="font-size:0.75rem;color:var(--texte-gris);font-family:var(--font-body)">(${matchsW.length} match${matchsW.length > 1 ? 's' : ''}${qsFermees.length ? ' + ' + qsFermees.length + ' ❓' : ''})</span></span>
           <span class="archive-chevron">▼</span>
         </div>
         <div class="archive-body" id="${arcId}">
@@ -1384,7 +1456,7 @@ function renderMesPronos() {
             const myRep = window._reponsesQuestions?.[qId]?.[currentUser.uid];
             const correct = myRep === q.reponseCorrecte;
             return `
-            <div class="card" style="border-left:3px solid #9b59b6;margin-top:8px">
+            <div class="card" style="border-left:3px solid #B77CFF;margin-top:8px">
               <h3 style="color:#c39bd3">${q.question}</h3>
               <div style="margin-top:6px;font-size:0.83rem">
                 <div style="color:var(--vert-clair)">✅ Bonne réponse : ${q.options[q.reponseCorrecte]}</div>
@@ -1407,7 +1479,7 @@ function renderMesPronos() {
         return `
         <div class="archive-item" style="margin-bottom:8px">
           <div class="archive-header" onclick="toggleArchive('${arcId}', this)">
-            <span class="archive-titre">📅 J${j} <span style="font-size:0.75rem;color:var(--texte-gris);font-family:'Inter',sans-serif">(${matchsJ.length} match${matchsJ.length > 1 ? 's' : ''})</span></span>
+            <span class="archive-titre">📅 J${j} <span style="font-size:0.75rem;color:var(--texte-gris);font-family:var(--font-body)">(${matchsJ.length} match${matchsJ.length > 1 ? 's' : ''})</span></span>
             <span class="archive-chevron">▼</span>
           </div>
           <div class="archive-body" id="${arcId}">${matchsJ.map(matchCard).join('')}</div>
@@ -1570,11 +1642,11 @@ function renderClassement() {
       <td class="pts-badge">${s.pts}</td>
       <td style="color:var(--vert-clair);font-weight:600">${s.xpts || '-'}</td>
       <td style="color:var(--texte-gris)">${s.ipts || '-'}</td>
-      <td style="color:#9b59b6;font-weight:600">${fmtPts(s.qpts)}</td>
+      <td style="color:#B77CFF;font-weight:600">${fmtPts(s.qpts)}</td>
       <td style="color:#ff6b9d;font-weight:600">${fmtPts(s.hpts)}</td>
       <td style="color:#ffd600;font-weight:600">${fmtPts(s.spts)}</td>
       <td style="color:var(--or)">${s.voles > 0 ? '+' + s.voles : '-'}</td>
-      <td style="color:var(--rouge)">${s.vole > 0 ? '-' + s.vole : '-'}</td>
+      <td style="color:var(--rouge-txt)">${s.vole > 0 ? '-' + s.vole : '-'}</td>
     </tr>`;
   }).join('');
   renderArchives();
@@ -1675,11 +1747,11 @@ function renderArchives() {
         <td class="pts-badge">${s.pts}</td>
         <td style="color:var(--vert-clair)">${s.xpts || '-'}</td>
         <td style="color:var(--texte-gris)">${s.ipts || '-'}</td>
-        <td style="color:#9b59b6">${fmtPts(s.qpts)}</td>
+        <td style="color:#B77CFF">${fmtPts(s.qpts)}</td>
         <td style="color:#ff6b9d">${fmtPts(s.hpts)}</td>
         <td style="color:#ffd600">${fmtPts(s.spts)}</td>
         <td style="color:var(--or)">${s.voles > 0 ? '+'+s.voles : '-'}</td>
-        <td style="color:var(--rouge)">${s.vole > 0 ? '-'+s.vole : '-'}</td>
+        <td style="color:var(--rouge-txt)">${s.vole > 0 ? '-'+s.vole : '-'}</td>
       </tr>`;
     }).join('');
 
@@ -1688,7 +1760,7 @@ function renderArchives() {
       <div class="archive-header" onclick="toggleArchive('arc-${we.replace(/[^A-Za-z0-9_-]/g,'-')}', this)">
         <div>
           <span class="archive-titre" style="color:${weColor}">🗓️ ${we}</span>
-          <span style="font-size:0.72rem;color:var(--texte-gris);margin-left:8px">${termines}/${matchsW.length} matchs · ${joueursAvecPronos.length} joueur(s)${matchDoubleNom ? ' · 🎲 ' + matchDoubleNom.dom + ' vs ' + matchDoubleNom.ext : ''}</span>
+          <span class="archive-meta" style="display:block">${termines}/${matchsW.length} matchs · ${joueursAvecPronos.length} joueur(s)${matchDoubleNom ? ' · 🎲 ' + matchDoubleNom.dom + ' vs ' + matchDoubleNom.ext : ''}</span>
         </div>
         <span class="archive-chevron">▼</span>
       </div>
@@ -1783,14 +1855,14 @@ function renderQuestions(el) {
       <div class="match-header">
         <span class="match-equipes" style="font-size:0.95rem;color:${weColor}">❓ ${q.question}</span>
         <span class="match-comp">${q.weekend || ''} · 3 pts</span>
-        ${currentUserData.isAdmin ? `<button onclick="supprimerQuestion('${qId}')" style="background:none;border:none;color:var(--rouge);cursor:pointer;font-size:1rem;padding:0">✕</button>` : ''}
+        ${currentUserData.isAdmin ? `<button onclick="supprimerQuestion('${qId}')" style="background:none;border:none;color:var(--rouge-txt);cursor:pointer;font-size:1rem;padding:0">✕</button>` : ''}
       </div>
       <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
         ${q.options.map((opt, i) => {
           const isMyChoice = myReponse === i;
           return `
           <div style="display:flex;gap:8px;align-items:center">
-            <button onclick="repondreQuestion('${qId}',${i})" style="flex:1;background:${isMyChoice ? weColor : '#1a1a1a'};border:1px solid ${isMyChoice ? weColor : '#444'};border-radius:8px;color:#fff;padding:8px 12px;text-align:left;cursor:pointer;font-size:0.83rem">${opt} ${isMyChoice ? '✓' : ''}</button>
+            <button onclick="repondreQuestion('${qId}',${i})" style="flex:1;background:${isMyChoice ? weColor : 'rgba(0,0,0,.30)'};border:1px solid ${isMyChoice ? weColor : 'rgba(244,247,241,.22)'};border-radius:8px;color:#fff;padding:8px 12px;text-align:left;cursor:pointer;font-size:0.83rem">${opt} ${isMyChoice ? '✓' : ''}</button>
             ${currentUserData.isAdmin ? `<button class="btn btn-ghost" style="font-size:0.7rem;padding:4px 8px" onclick="definirReponse('${qId}',${i})">✓ Bonne rép.</button>` : ''}
           </div>`;
         }).join('')}
@@ -1806,7 +1878,7 @@ function renderQuestions(el) {
     wrapper.style.marginTop = '12px';
     wrapper.innerHTML = `
       <div class="archive-header" onclick="toggleArchive('${arcId}', this)">
-        <span class="archive-titre">📦 Questions passées <span style="font-size:0.75rem;color:var(--texte-gris);font-family:'Inter',sans-serif">(${fermees.length})</span></span>
+        <span class="archive-titre">📦 Questions passées <span style="font-size:0.75rem;color:var(--texte-gris);font-family:var(--font-body)">(${fermees.length})</span></span>
         <span class="archive-chevron">▼</span>
       </div>
       <div class="archive-body" id="${arcId}" style="padding:8px 12px 12px">
@@ -1819,13 +1891,13 @@ function renderQuestions(el) {
             <div class="match-header">
               <span class="match-equipes" style="font-size:0.9rem;color:${weColor}">❓ ${q.question}</span>
               <span class="match-comp">${q.weekend || ''} · 3 pts</span>
-              ${currentUserData.isAdmin ? `<button onclick="supprimerQuestion('${qId}')" style="background:none;border:none;color:var(--rouge);cursor:pointer;font-size:1rem;padding:0">✕</button>` : ''}
+              ${currentUserData.isAdmin ? `<button onclick="supprimerQuestion('${qId}')" style="background:none;border:none;color:var(--rouge-txt);cursor:pointer;font-size:1rem;padding:0">✕</button>` : ''}
             </div>
             <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
               ${q.options.map((opt, i) => {
                 const isCorrect = i === q.reponseCorrecte;
                 const isMyChoice = myReponse === i;
-                return `<div style="background:${isCorrect ? 'rgba(37,163,85,0.15)' : '#1a1a1a'};border:1px solid ${isCorrect ? 'var(--vert-clair)' : '#333'};border-radius:8px;padding:7px 12px;font-size:0.82rem;color:#fff">
+                return `<div style="background:${isCorrect ? 'rgba(55,217,138,0.15)' : 'rgba(0,0,0,.30)'};border:1px solid ${isCorrect ? 'var(--vert-clair)' : 'rgba(244,247,241,.16)'};border-radius:8px;padding:7px 12px;font-size:0.82rem;color:#fff">
                   ${opt} ${isCorrect ? '✅' : ''} ${isMyChoice && isCorrect ? '🎯 +3 pts' : isMyChoice && !isCorrect ? '❌' : ''}
                 </div>`;
               }).join('')}
@@ -1905,9 +1977,9 @@ function renderChat() {
     <div style="display:flex;flex-direction:column;align-items:${isMe ? 'flex-end' : 'flex-start'}">
       <div style="font-size:0.7rem;color:var(--texte-gris);margin-bottom:2px;display:flex;align-items:center;gap:6px">
         ${isMe ? 'Toi' : m.pseudo} · ${date}
-        ${canDelete ? `<button onclick="supprimerMessage('${m.key}')" style="background:none;border:none;color:var(--rouge);cursor:pointer;font-size:0.85rem;padding:0;line-height:1">🗑️</button>` : ''}
+        ${canDelete ? `<button onclick="supprimerMessage('${m.key}')" style="background:none;border:none;color:var(--rouge-txt);cursor:pointer;font-size:0.85rem;padding:0;line-height:1">🗑️</button>` : ''}
       </div>
-      <div style="background:${isMe ? 'var(--vert-clair)' : 'var(--gris2)'};color:#fff;padding:8px 12px;border-radius:${isMe ? '12px 12px 0 12px' : '12px 12px 12px 0'};max-width:80%;font-size:0.85rem;word-break:break-word">${m.message}</div>
+      <div class="bulle ${isMe ? 'moi' : ''}">${m.message}</div>
     </div>`;
   }).join('');
   el.scrollTop = el.scrollHeight;
@@ -1948,7 +2020,7 @@ function renderQuestionsTab() {
           const r = reponsesQ[uid];
           const a = r !== undefined;
           const ok = fermee && a && r === q.reponseCorrecte;
-          return `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 8px;background:#1a1a1a;border-radius:6px;margin-top:4px;font-size:0.8rem"><span>${uid === currentUser.uid ? '👤 Toi' : j.pseudo}</span><span style="color:${a ? 'var(--blanc)' : 'var(--texte-gris)'}">${a ? q.options[r] : '— pas répondu'} ${fermee && a ? (ok ? '✅' : '❌') : ''}</span></div>`;
+          return `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 8px;background:rgba(0,0,0,.30);border-radius:6px;margin-top:4px;font-size:0.8rem"><span>${uid === currentUser.uid ? '👤 Toi' : j.pseudo}</span><span style="color:${a ? 'var(--blanc)' : 'var(--texte-gris)'}">${a ? q.options[r] : '— pas répondu'} ${fermee && a ? (ok ? '✅' : '❌') : ''}</span></div>`;
         }).join('');
       blocReponses = `
       <div class="archive-item" style="margin-top:10px">
@@ -1966,7 +2038,7 @@ function renderQuestionsTab() {
     <div class="card" style="border-left:3px solid ${weColor};margin-bottom:10px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
         <h3 style="color:${weColor};margin-bottom:0">${q.question} <span style="font-size:0.72rem;color:var(--texte-gris)">${q.weekend || ''} · 3 pts</span></h3>
-        ${currentUserData.isAdmin ? `<button onclick="supprimerQuestion('${qId}')" style="background:none;border:none;color:var(--rouge);cursor:pointer;font-size:1.1rem;padding:0;line-height:1;flex-shrink:0">✕</button>` : ''}
+        ${currentUserData.isAdmin ? `<button onclick="supprimerQuestion('${qId}')" style="background:none;border:none;color:var(--rouge-txt);cursor:pointer;font-size:1.1rem;padding:0;line-height:1;flex-shrink:0">✕</button>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
         ${q.options.map((opt, i) => {
@@ -1974,7 +2046,7 @@ function renderQuestionsTab() {
           const isMyChoice = myRep === i;
           const nbRep = Object.values(reponsesQ).filter(r => r === i).length;
           return `
-          <div style="display:flex;align-items:center;gap:8px;background:${isCorrect ? 'rgba(37,163,85,0.15)' : isMyChoice ? '#2a2a2a' : '#1a1a1a'};border:1px solid ${isCorrect ? 'var(--vert-clair)' : isMyChoice ? '#555' : '#333'};border-radius:8px;padding:8px 12px;font-size:0.83rem">
+          <div style="display:flex;align-items:center;gap:8px;background:${isCorrect ? 'rgba(55,217,138,0.15)' : isMyChoice ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.30)'};border:1px solid ${isCorrect ? 'var(--vert-clair)' : isMyChoice ? 'rgba(244,247,241,.32)' : 'rgba(244,247,241,.16)'};border-radius:8px;padding:8px 12px;font-size:0.83rem">
             <span style="flex:1">${opt} ${isCorrect ? '✅' : ''} ${isMyChoice && !fermee ? '✓' : isMyChoice && fermee ? correct ? '🎯 +3 pts' : '❌' : ''}</span>
             <span style="color:var(--texte-gris);font-size:0.75rem">${fermee ? nbRep + ' joueur(s)' : ''}</span>
             ${!fermee && currentUserData.isAdmin ? `<button class="btn btn-ghost" style="font-size:0.68rem;padding:3px 8px" onclick="definirReponse('${qId}',${i})">✓ Bonne rép.</button>` : ''}
@@ -1990,13 +2062,13 @@ function renderQuestionsTab() {
 
   // Questions ouvertes → affichées normalement en haut
   if (ouvertes.length) {
-    html += `<div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;color:#9b59b6;margin-bottom:8px">❓ Questions en cours</div>`;
+    html += `<div style="font-family:var(--font-display);font-size:1rem;letter-spacing:1px;color:#B77CFF;margin-bottom:8px">❓ Questions en cours</div>`;
     html += ouvertes.map(([qId, q]) => carteQuestion(qId, q)).join('');
   }
 
   // Questions fermées → groupées par weekend en accordéon (ordre décroissant)
   if (fermees.length) {
-    html += `<div style="font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--texte-gris);margin:16px 0 8px">📦 Questions passées</div>`;
+    html += `<div style="font-family:var(--font-display);font-size:1rem;letter-spacing:1px;color:var(--texte-gris);margin:16px 0 8px">📦 Questions passées</div>`;
     const weekendsDates = {};
     fermees.forEach(([,q]) => {
       if (!q.weekend) return;
@@ -2015,7 +2087,7 @@ function renderQuestionsTab() {
       return `
       <div class="archive-item" style="margin-bottom:8px;border-left:3px solid ${weColor}">
         <div class="archive-header" onclick="toggleArchive('${arcId}',this)">
-          <span class="archive-titre" style="color:${weColor}">❓ ${we} <span style="font-size:0.75rem;color:var(--texte-gris);font-family:'Inter',sans-serif">(${qsWE.length} question${qsWE.length > 1 ? 's' : ''})</span></span>
+          <span class="archive-titre" style="color:${weColor}">❓ ${we} <span style="font-size:0.75rem;color:var(--texte-gris);font-family:var(--font-body)">(${qsWE.length} question${qsWE.length > 1 ? 's' : ''})</span></span>
           <span class="archive-chevron">▼</span>
         </div>
         <div class="archive-body" id="${arcId}" style="padding:8px 12px 12px">
@@ -2050,10 +2122,10 @@ function renderJoueurs() {
   const entries = Object.entries(joueursMap);
   if (!entries.length) { el.innerHTML = '<div class="empty-state"><span>👥</span>Aucun joueur inscrit</div>'; return; }
   el.innerHTML = entries.map(([uid, j]) => `
-    <div style="display:inline-flex;align-items:center;gap:6px;background:var(--gris2);border:1px solid #444;border-radius:20px;padding:5px 11px;margin:3px;font-size:0.83rem">
+    <div style="display:inline-flex;align-items:center;gap:6px;background:var(--gris2);border:1px solid rgba(244,247,241,.22);border-radius:20px;padding:5px 11px;margin:3px;font-size:0.83rem">
       ⚽ ${j.pseudo}${j.isAdmin ? '<span class="admin-badge">ADMIN</span>' : ''}
       ${currentUserData.isAdmin && uid !== currentUser.uid
-        ? `<button onclick="supprimerJoueur('${uid}','${j.pseudo}')" style="background:none;border:none;color:var(--rouge);cursor:pointer;font-size:1rem;padding:0;margin-left:4px">✕</button>`
+        ? `<button onclick="supprimerJoueur('${uid}','${j.pseudo}')" style="background:none;border:none;color:var(--rouge-txt);cursor:pointer;font-size:1rem;padding:0;margin-left:4px">✕</button>`
         : ''}
     </div>`
   ).join('');
@@ -2107,11 +2179,11 @@ window.afficherPronosJoueur = function() {
       if (hasScore && p?.dom !== undefined && p?.ext !== undefined) {
         const mult = (isDouble ? 2 : 1) * (monCoeur ? 2 : 1);
         if (scoreExact(p, m)) badge = `<span style="color:var(--vert-clair);font-weight:700">🎯 +${3*mult}</span>`;
-        else if (getIssue(p.dom, p.ext) === getIssue(m.scoreDom, m.scoreExt)) badge = `<span style="color:#aaa">✅ +${1*mult}</span>`;
-        else badge = '<span style="color:#555">❌ 0</span>';
+        else if (getIssue(p.dom, p.ext) === getIssue(m.scoreDom, m.scoreExt)) badge = `<span style="color:#C3D2C9">✅ +${1*mult}</span>`;
+        else badge = '<span style="color:rgba(244,247,241,.32)">❌ 0</span>';
       }
       return `
-      <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#1a1a1a;border-radius:7px;margin-top:5px;font-size:0.82rem">
+      <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(0,0,0,.30);border-radius:7px;margin-top:5px;font-size:0.82rem">
         <span style="flex:1">${m.dom} vs ${m.ext} ${isDouble ? '<span class="double-badge">x2</span>' : ''} ${monCoeur ? '❤️' : ''} ${monBouclier ? '🛡️' : ''}</span>
         <span style="font-weight:700;color:var(--or)">${p?.dom !== undefined ? fmtScore(p.dom) + ' - ' + fmtScore(p.ext) : '<span style="color:var(--texte-gris)">—</span>'}</span>
         ${badge}
